@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Org Chart</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    .node rect { fill: #b3d9ff; stroke: #005f99; stroke-width: 1.5px; }
+    .node text { font: 12px sans-serif; pointer-events: none; }
+    .link { fill: none; stroke: #999; stroke-width: 2px; }
+    #info { margin-top: 20px; font-size: 14px; }
+    svg { width: 100%; height: 600px; }
+  </style>
+</head>
+<body>
+  <svg></svg>
+  <div id="info">Click an employee to see location.</div>
+
+  <script>
+    // Data representing org structure
+    const data = {
+      name: "Babulal",
+      employeeNumber: 1,
+      location: "",
+      children: [        {
+          name: "Kishore",
+          employeeNumber: 2,
+          location: "Mumbai",
+          children: [            {
+              name: "Nitesh",
+              employeeNumber: 4,
+              location: "Mumbai",
+              children: [{ name: "Mithil", employeeNumber: 7, location: "Mumbai", children: [] }]
+            },
+            {
+              name: "Hiren",
+              employeeNumber: 5,
+              location: "USA",
+              children: [                { name: "Eva", employeeNumber: 8, location: "USA", children: [] },
+                { name: "Romeo", employeeNumber: 9, location: "USA", children: [] },
+              ]
+            }
+          ]
+        },
+        {
+          name: "Jaswant",
+          employeeNumber: 3,
+          location: "Mumbai",
+          children: [            {
+              name: "Pratik",
+              employeeNumber: 6,
+              location: "Mumbai",
+              children: [{ name: "Vivaan", employeeNumber: 10, location: "Mumbai", children: [] }]
+            }
+          ]
+        }
+      ]
+    };
+
+    const svg = d3.select("svg"),
+      width = +svg.attr("width") || window.innerWidth,
+      height = +svg.attr("height") || 600;
+
+    const root = d3.hierarchy(data);
+
+    const treeLayout = d3.tree().size([width - 40, height - 100]);
+    treeLayout(root);
+
+    // Add links
+    svg.selectAll(".link")
+      .data(root.links())
+      .enter()
+      .append("path")
+      .attr("class", "link")
+      .attr("d", d3.linkVertical()
+        .x(d => d.x + 20)
+        .y(d => d.y));
+
+    // Add nodes
+    const node = svg.selectAll(".node")
+      .data(root.descendants())
+      .enter()
+      .append("g")
+      .attr("class", "node")
+      .attr("transform", d => `translate(${d.x},${d.y})`);
+
+    node.append("rect")
+      .attr("x", 0)
+      .attr("y", -15)
+      .attr("width", 100)
+      .attr("height", 30)
+      .attr("rx", 5)
+      .attr("ry", 5)
+      .style("cursor", "pointer")
+      .on("click", function(event, d) {
+        const infoDiv = document.getElementById("info");
+        infoDiv.textContent = `Employee: ${d.data.name} — Location: ${d.data.location || "Not specified"}`;
+      });
+
+    node.append("text")
+      .attr("x", 50)
+      .attr("y", 5)
+      .attr("text-anchor", "middle")
+      .text(d => d.data.name);
+  </script>
+</body>
+</html>
